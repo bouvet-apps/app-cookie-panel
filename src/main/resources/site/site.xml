@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<site>
+  <form>
+    <field-set>
+      <label>Content</label>
+      <items>
+        <input name="cookie-panel-text-title" type="TextLine">
+          <label>Title</label>
+        </input>
+        <input name="cookie-panel-text-description" type="TextArea">
+          <label>Description</label>
+        </input>
+        <input name="cookie-panel-settings-button-label" type="TextLine">
+          <label>Settings button label</label>
+        </input>
+        <input name="cookie-panel-accept-button-label" type="TextLine">
+          <label>Accept all button label</label>
+        </input>
+        <input name="cookie-panel-reject-button-label" type="TextLine">
+          <label>Reject all button label</label>
+        </input>
+        <input name="cookie-panel-save-button-label" type="TextLine">
+          <label>Save button label</label>
+        </input>
+        <input name="cookie-panel-read-more-link-label" type="TextLine">
+          <label>Read more link label</label>
+        </input>
+        <input name="cookie-panel-read-more-link" type="ContentSelector">
+          <label>Read more link</label>
+        </input>
+      </items>
+    </field-set>
+    <field-set>
+      <label>Visual</label>
+      <items>
+        <input name="cookie-panel-theme" type="ComboBox">
+          <label>Theme</label>
+          <occurrences minimum="1" maximum="1" />
+          <config>
+            <option value="none">None (implement your own)</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </config>
+          <default>light</default>
+        </input>
+        <input name="cookie-panel-button-order" type="RadioButton">
+          <label>Button order</label>
+          <occurrences minimum="1" maximum="1" />
+          <config>
+            <option value="accept-left">Accept left, Read more right</option>
+            <option value="accept-right">Read more left, Accept right</option>
+          </config>
+          <default>accept-right</default>
+        </input>
+      </items>
+    </field-set>
+
+    <field-set>
+      <label>Categories</label>
+      <items>
+        <field-set>
+          <label>Required cookies category</label>
+          <items>
+            <input name="cookie-panel-required-title" type="TextLine">
+              <label>Title</label>
+              <occurrences minimum="1" maximum="1" />
+            </input>
+            <input name="cookie-panel-required-description" type="TextLine">
+              <label>Description</label>
+              <occurrences minimum="1" maximum="1" />
+            </input>
+            <input name="cookie-panel-required-cookies" type="TextLine">
+              <label>"Cookie name" of required cookie(s) — enter one name per input field</label>
+              <help-text>These cookies will not be deleted when users revokes their cookie consent.</help-text>
+              <occurrences minimum="0" maximum="0" />
+            </input>
+          </items>
+        </field-set>
+
+        <field-set>
+          <label>Custom categories</label>
+          <items>
+
+            <item-set name="cookie-panel-categories">
+              <label>Category</label>
+              <occurrences minimum="0" maximum="0" />
+              <items>
+                <input name="title" type="TextLine">
+                  <label>Title</label>
+                </input>
+                <input name="description" type="TextArea">
+                  <label>Description</label>
+                </input>
+
+                <item-set name="cookies">
+                  <label>Cookie</label>
+                  <occurrences minimum="1" maximum="0" />
+                  <items>
+                    <input name="cookie-name" type="TextLine">
+                      <label>Cookie name</label>
+                    </input>
+                    <input name="cookie-value-accepted" type="TextLine">
+                      <label>Cookie value: Accepted</label>
+                    </input>
+                    <input name="cookie-value-rejected" type="TextLine">
+                      <label>Cookie value: Rejected</label>
+                    </input>
+                  </items>
+                </item-set>
+              </items>
+            </item-set>
+          </items>
+        </field-set>
+      </items>
+    </field-set>
+    
+    <field-set>
+      <label>Cookie deletion</label>
+      <items>
+        <input name="cookie-panel-enable-deletion" type="CheckBox">
+          <label>Enable deletion of cookies</label>
+          <help-text>When enabled, all cookies except required cookies
+             and the cookies defined in the categories above are deleted
+              when the user rejects or disables a category.</help-text>
+        </input>
+      </items>
+    </field-set>
+    
+    <field-set>
+      <label>Cookie panel cookie expiration</label>
+      <items>
+          <input name="control-cookie-expire-after-days" type="Long">
+              <label>How many days should pass before the user will get the Cookie Panel displayed again</label>
+              <default>365</default>
+          </input>
+          <input name="control-cookie-invalidate-number" type="Long">
+              <label>Number of times the Cookie Panel is forced displayed for the all users</label>
+              <help-text>This number is used to add a new control cookie, so it is possible to force display of the Cookie Panel to the user. Ex. if a category is edited or added.</help-text>
+              <default>0</default>
+          </input>
+      </items>
+    </field-set>
+  </form>
+  <processors>
+    <response-processor name="cookie-panel" order="5"/>
+  </processors>
+</site>

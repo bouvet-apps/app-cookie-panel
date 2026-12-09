@@ -149,6 +149,13 @@ form:
             occurrences:
               min: 0
               max: 1
+          - type: "TextLine"
+            name: "cookie-panel-required-cookies"
+            label: '"Cookie name" of required cookie(s) — enter one name per input field'
+            helpText: "These cookies will not be deleted when users revoke their cookie consent."
+            occurrences:
+              min: 0
+              max: 0
       - type: "FieldSet"
         label: "Custom categories"
         items:
@@ -225,6 +232,18 @@ form:
                       - value: "none"
                         label: "None (requires Secure=true)"
                     default: "lax"
+  - type: "FieldSet"
+    label: "Cookie deletion"
+    items:
+      - type: "CheckBox"
+        name: "cookie-panel-enable-deletion"
+        label: "Enable deletion of cookies"
+        helpText: "When enabled, all cookies except required cookies and the cookies defined in the categories above are deleted when the user rejects or disables a category."
+        occurrences:
+          min: 0
+          max: 1
+        alignment: "left"
+        default: "unchecked"
   - type: "FieldSet"
     label: "Cookie panel cookie expiration"
     items:

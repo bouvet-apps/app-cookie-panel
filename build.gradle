@@ -42,8 +42,8 @@ rootProject.tasks.getByName("processResources").dependsOn frontend
 
 task deployApp {
     dependsOn(':deploy')
-    group 'application'
-    description 'Builds server-side components and deploys application'
+    group = 'application'
+    description = 'Builds server-side components and deploys application'
     doLast {
         copy {
             from "build/libs/${projectName}.jar"
@@ -65,8 +65,8 @@ dependencies {
 repositories {
     mavenLocal()
     xp.enonicRepo()
-    maven { url 'https://repo.enonic.com/public' }
-    maven { url 'https://jitpack.io' }
+    maven { url = 'https://repo.enonic.com/public' }
+    maven { url = 'https://jitpack.io' }
 }
 
 node {

@@ -54,6 +54,47 @@
     document.cookie = cookieString;
   };
 
+  const getTopLevelDomain = () => {
+    const parts = window.location.hostname.split(".");
+    if (parts.length > 2) {
+      return `.${parts.slice(-2).join(".")}`;
+    }
+    return window.location.hostname;
+  };
+
+  const deleteCookie = (cookieName, path = "/") => {
+    const topLevelDomain = getTopLevelDomain();
+    const hostname = window.location.hostname;
+
+    // Try deleting cookie on different domains
+    document.cookie = `${cookieName}=; Max-Age=0; path=${path}; domain=${topLevelDomain}`;
+    document.cookie = `${cookieName}=; Max-Age=0; path=${path}; domain=${hostname}`;
+    document.cookie = `${cookieName}=; Max-Age=0; path=${path}`;
+  };
+
+  const deleteOptionalCookies = () => {
+    if (!config.enableDeletion) return;
+
+    const requiredCookies = forceArray(config.categories)
+      .flatMap(category => forceArray(category.requiredCookies));
+
+    const controlCookies = forceArray(config.categories)
+      .flatMap(category => forceArray(category.cookies)
+        .map(cookie => cookie["cookie-name"]));
+
+    document.cookie.split("; ").forEach(cookie => {
+      const cookieName = cookie.split("=")[0];
+
+      const isRequired = requiredCookies.includes(cookieName);
+      const isControl = controlCookies.includes(cookieName);
+      const isConfigControl = cookieName === config.controlCookie;
+
+      if (!isRequired && !isControl && !isConfigControl) {
+        deleteCookie(cookieName);
+      }
+    });
+  };
+
   const reloadOnSave = (forceReload) => {
     if (config.page.reloadOnSave || forceReload) {
       if (/[?&]cookie_settings=/.test(document.location.search)) {
@@ -116,6 +157,8 @@
       handleConsentedCookies();
     }
 
+    // if (config.page.reloadOnSave) document.location.href = removeParameter(document.location.href, "cookie_settings");
+    if (didDisable) deleteOptionalCookies();
     reloadOnSave(didDisable);
   };
 
@@ -151,6 +194,7 @@
     const controlCookieOptions = getControlCookieOptions();
     setCookie(config.controlCookie, "true", controlCookieOptions);
 
+    deleteOptionalCookies();
     reloadOnSave();
   };
 
@@ -184,9 +228,7 @@
           <h1 id="cookie-panel-settings-title">${config.title}</h1>
           <div class="cookie-panel-settings__categories">${renderCategories(config.categories)}</div>
           <div class="cookie-panel-settings__buttons">
-          ${config.buttonOrder === "accept-left"
-    ? `<button id="cookie-panel-settings-save-button">${config.saveLabel}</button><a href="${config.readMoreLink}">${config.readMoreLabel}</a>`
-    : `<a href="${config.readMoreLink}">${config.readMoreLabel}</a><button id="cookie-panel-settings-save-button">${config.saveLabel}</button>`}
+          ${config.buttonOrder === "accept-left" ? `<button id="cookie-panel-settings-save-button">${config.saveLabel}</button><a href="${config.readMoreLink}">${config.readMoreLabel}</a>` : `<a href="${config.readMoreLink}">${config.readMoreLabel}</a><button id="cookie-panel-settings-save-button">${config.saveLabel}</button>`}
           </div>
         </div>
       </div>`;
@@ -239,11 +281,9 @@
       ${config.title ? `<h1 class="cookie-panel-banner__title">${config.title}</h1>` : ""}
       ${config.description ? `<p class="cookie-panel-banner__description">${config.description}</p>` : ""}
       <div class="cookie-panel-banner__buttons">
-        ${config.buttonOrder === "accept-left"
-    ? `<button id="cookie-panel-banner-accept-button">${config.acceptLabel}</button>
+        ${config.buttonOrder === "accept-left" ? `<button id="cookie-panel-banner-accept-button">${config.acceptLabel}</button>
           ${rejectLabelHtml}
-          <button id="cookie-panel-banner-settings-button">${config.settingsLabel}</button>`
-    : `<button id="cookie-panel-banner-settings-button">${config.settingsLabel}</button>
+          <button id="cookie-panel-banner-settings-button">${config.settingsLabel}</button>` : `<button id="cookie-panel-banner-settings-button">${config.settingsLabel}</button>
           <button id="cookie-panel-banner-accept-button">${config.acceptLabel}</button>
           ${rejectLabelHtml}`}
       </div>
@@ -294,7 +334,7 @@
     config.page = getData("page-config");
 
     if (config.controlCookieInvalidateNumber !== undefined
-            && config.controlCookieInvalidateNumber !== 0) {
+      && config.controlCookieInvalidateNumber !== 0) {
       config.controlCookie = `${config.controlCookie}${config.controlCookieInvalidateNumber}`;
     }
 
