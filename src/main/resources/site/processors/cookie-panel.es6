@@ -17,7 +17,8 @@ exports.responseProcessor = (req, res) => {
     return res;
   }
 
-  const siteConfig = libs.portal.getSiteConfig();
+  const appConfig = libs.portal.getSiteConfig() || {};
+  const siteConfig = appConfig.inheritConfig ? libs.util.getRootSiteConfig() : appConfig;
   const categories = libs.util.getCookieCategories(siteConfig);
 
   const model = {
@@ -37,7 +38,9 @@ exports.responseProcessor = (req, res) => {
     categories: categories,
     expireControlCookieAfterDays: siteConfig["control-cookie-expire-after-days"],
     controlCookieInvalidateNumber: siteConfig["control-cookie-invalidate-number"],
-    enableDeletion: siteConfig["cookie-panel-enable-deletion"]
+    enableDeletion: siteConfig["cookie-panel-enable-deletion"],
+    controlCookieSecure: siteConfig["control-cookie-secure"] === true || siteConfig["control-cookie-secure"] === "true",
+    controlCookieSameSite: libs.util.normalizeSameSite(siteConfig["control-cookie-samesite"])
   };
 
   res.pageContributions.headEnd = libs.util.forceArray(res.pageContributions.headEnd);
@@ -52,6 +55,12 @@ exports.responseProcessor = (req, res) => {
 
   const html = render(model);
   res.pageContributions.bodyEnd.push(html);
+
+  const pageConfigModel = {
+    reloadOnSave: siteConfig["cookie-panel-reload-on-save"] === true || siteConfig["cookie-panel-reload-on-save"] === "true"
+  };
+  const pageConfigHtml = `<script type="application/json" data-cookie-panel-selector="page-config">${JSON.stringify(pageConfigModel)}</script>`;
+  res.pageContributions.bodyEnd.push(pageConfigHtml);
 
   return res;
 };
