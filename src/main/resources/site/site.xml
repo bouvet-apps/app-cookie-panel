@@ -115,6 +115,11 @@
               <label>Description</label>
               <occurrences minimum="0" maximum="1" />
             </input>
+            <input name="cookie-panel-required-cookies" type="TextLine">
+              <label>"Cookie name" of required cookie(s) — enter one name per input field</label>
+              <help-text>These cookies will not be deleted when users revokes their cookie consent.</help-text>
+              <occurrences minimum="0" maximum="0" />
+            </input>
           </items>
         </field-set>
 
@@ -174,6 +179,19 @@
         </field-set>
       </items>
     </field-set>
+    
+    <field-set>
+      <label>Cookie deletion</label>
+      <items>
+        <input name="cookie-panel-enable-deletion" type="CheckBox">
+          <label>Enable deletion of cookies</label>
+          <help-text>When enabled, all cookies except required cookies
+             and the cookies defined in the categories above are deleted
+              when the user rejects or disables a category.</help-text>
+        </input>
+      </items>
+    </field-set>
+    
     <field-set>
       <label>Cookie panel cookie expiration</label>
       <items>

@@ -38,6 +38,7 @@ exports.responseProcessor = (req, res) => {
     categories: categories,
     expireControlCookieAfterDays: siteConfig["control-cookie-expire-after-days"],
     controlCookieInvalidateNumber: siteConfig["control-cookie-invalidate-number"],
+    enableDeletion: siteConfig["cookie-panel-enable-deletion"],
     controlCookieSecure: siteConfig["control-cookie-secure"] === true || siteConfig["control-cookie-secure"] === "true",
     controlCookieSameSite: libs.util.normalizeSameSite(siteConfig["control-cookie-samesite"])
   };
