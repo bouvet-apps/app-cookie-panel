@@ -18,7 +18,7 @@ exports.responseProcessor = (req, res) => {
   }
 
   const appConfig = libs.portal.getSiteConfig() || {};
-  const siteConfig = appConfig.inheritConfig ? libs.util.getRootSiteConfig() : appConfig;
+  const siteConfig = libs.util.resolveSiteConfig(appConfig) || {};
   const categories = libs.util.getCookieCategories(siteConfig);
 
   const model = {

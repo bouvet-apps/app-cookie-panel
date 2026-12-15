@@ -101,6 +101,96 @@ Cookie Panel works out of the box with these apps:
 - [Google Analytics](https://github.com/bouvet-apps/app-google-analytics/tree/feature/cookie-panel-support/dist)
 - [Facebook Pixel](https://github.com/bouvet-apps/app-facebook-pixel/tree/feature/cookie-panel-support)
 
+## Headless (Guillotine)
+Cookie Panel extends [Guillotine](https://developer.enonic.com/docs/guillotine) with a `cookiePanel` field, so headless frontends can fetch
+the panel configuration of a site and render their own cookie panel. The field only exposes the data entered in the site config: no scripts,
+styles or markup. All rendering and cookie handling is left to the frontend.
+
+It works with both Guillotine 8 (XP 8.0+) and Guillotine 9 (XP 8.1+). No configuration is needed; just install Guillotine next to Cookie Panel.
+
+### Selecting the site
+- `key`: path or id of the site, or of any content inside it. The nearest site is used.
+- Without `key`, the site in Guillotine's scope is used: `scopeKey` in Guillotine 9, `siteKey` or the `X-Guillotine-SiteKey` header in Guillotine 8.
+
+`cookiePanel` returns `null` when:
+- the query is not run on the `master` branch (the panel is only shown on published sites)
+- no site is found, or the site is not readable by the requesting user
+- Cookie Panel is not added to the site
+- "Inherit config from main site" is checked, but the main site is missing or does not have Cookie Panel
+
+### Guillotine 9
+`POST /api/com.enonic.app.guillotine:graphql`
+
+```graphql
+query {
+  guillotine(project: "my-project", branch: "master") {
+    cookiePanel(key: "/my-site") {
+      title
+      description
+      settingsButtonLabel
+      acceptButtonLabel
+      rejectButtonLabel
+      saveButtonLabel
+      readMoreLinkLabel
+      readMoreLink {
+        _path
+        displayName
+      }
+      theme
+      buttonOrder
+      reloadOnSave
+      controlCookie {
+        secure
+        sameSite
+        expireAfterDays
+        invalidateNumber
+      }
+      categories {
+        title
+        description
+        required
+        cookies {
+          name
+          acceptedValue
+          rejectedValue
+          secure
+          sameSite
+        }
+      }
+    }
+  }
+}
+```
+
+### Guillotine 8
+`POST /site/my-project/master`
+
+```graphql
+query {
+  guillotine(siteKey: "/my-site") {
+    cookiePanel {
+      title
+      categories {
+        title
+        required
+        cookies {
+          name
+          acceptedValue
+          rejectedValue
+        }
+      }
+    }
+  }
+}
+```
+
+### Values
+- `categories`: the first category is the required cookies category (`required: true`), followed by the custom categories.
+- `readMoreLink`: the selected content, so the frontend can build the link itself.
+- `theme`: `none`, `light` or `dark`. `buttonOrder`: `accept-left` or `accept-right`.
+- `sameSite`: `unset`, `lax`, `strict` or `none`. Defaults to `lax`. `SameSite=None` always returns `secure: true`.
+- `expireAfterDays` and `invalidateNumber` are `null` when not set.
+
 ## Version history
 
 ### 1.0.0 Initial release
