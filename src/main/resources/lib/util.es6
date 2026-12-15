@@ -55,19 +55,34 @@ const getCookieCategories = siteConfig => [{
 });
 exports.getCookieCategories = getCookieCategories;
 
-exports.getRootSiteConfig = function () {
-  const rootNode = libs.content.query({
+const toBoolean = value => value === true || value === "true";
+exports.toBoolean = toBoolean;
+
+/**
+ * Returns this app's config stored on the given site, or null if the app is not added to the site.
+ */
+const getAppConfigFromSite = (site) => {
+  const entry = forceArray(site && site.data && site.data.siteConfig)
+    .filter(siteConfig => siteConfig && siteConfig.applicationKey === app.name)[0];
+  return entry ? entry.config || {} : null;
+};
+exports.getAppConfigFromSite = getAppConfigFromSite;
+
+const getRootSiteConfig = () => {
+  const rootSite = libs.content.query({
     count: 1,
-    contentTypes: ['portal:site'],
-    query: '_parentPath = "/content"'
+    contentTypes: ["portal:site"],
+    query: "_parentPath = \"/content\""
   }).hits[0];
 
-  const siteConfig = [].concat(rootNode.data.siteConfig);
+  return rootSite ? getAppConfigFromSite(rootSite) : null;
+};
 
-  for (let i = 0; i < siteConfig.length; i++) {
-    if (siteConfig[i].applicationKey === app.name) {
-      return siteConfig[i].config;
-    }
-  }
-  return {};
-}
+/**
+ * Resolves the effective config, following "Inherit config from main site" when it is checked.
+ * Returns null if the config to inherit from cannot be found.
+ */
+exports.resolveSiteConfig = (appConfig) => {
+  if (!appConfig) return null;
+  return appConfig.inheritConfig ? getRootSiteConfig() : appConfig;
+};
